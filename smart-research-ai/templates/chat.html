@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% set active_page = "chat" %}
+{% block title %}AI Chat — Smart Research AI{% endblock %}
+
+{% block content %}
+<!-- Persona Toggle Header -->
+<div
+    style="height:56px; border-bottom: 1px solid var(--slate-700); display:flex; align-items:center; justify-content:space-between; padding: 0 2rem;">
+    <div style="display:flex; align-items:center; gap:0.75rem;">
+        <span class="material-symbols-outlined text-primary">auto_stories</span>
+        <span class="font-bold">Smart Research AI</span>
+    </div>
+    <div class="persona-toggle">
+        <button class="persona-btn active" onclick="setPersona('normal', this)">Normal</button>
+        <button class="persona-btn" onclick="setPersona('tutor', this)">Friendly Tutor</button>
+        <button class="persona-btn" onclick="setPersona('professor', this)">Strict Professor</button>
+    </div>
+    <div style="display:flex; align-items:center; gap:0.75rem;">
+        <span class="material-symbols-outlined btn-ghost">settings</span>
+        <div
+            style="width:32px; height:32px; border-radius:var(--radius-full); background:var(--slate-700); display:flex; align-items:center; justify-content:center;">
+            <span class="material-symbols-outlined" style="font-size:18px;">person</span>
+        </div>
+    </div>
+</div>
+
+<div class="chat-layout">
+    <!-- Document Panel -->
+    <div class="chat-document-panel">
+        {% if current_doc %}
+        <div style="margin-bottom:1rem;">
+            <span
+                style="font-size:0.625rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--primary);">Document
+                Source</span>
+            <h3 style="font-size:1.125rem; font-weight:700; margin-top:0.25rem;">{{ current_doc.original_filename }}
+            </h3>
+        </div>
+        <div style="color:var(--slate-300); line-height:1.8; font-size:0.9375rem; white-space:pre-wrap;">{{
+            current_doc.text_content[:3000] }}{% if current_doc.text_content|length > 3000 %}...{% endif %}</div>
+        {% else %}
+        <div
+            style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; text-align:center;">
+            <span class="material-symbols-outlined"
+                style="font-size:64px; color:var(--slate-600); margin-bottom:1rem;">upload_file</span>
+            <h3 style="color:var(--slate-400); margin-bottom:0.5rem;">No Document Selected</h3>
+            <p style="color:var(--slate-500); font-size:0.875rem; margin-bottom:1.5rem;">Upload a document or select one
+                to start chatting</p>
+            {% if documents %}
+            <div style="text-align:left; width:100%; max-width:400px;">
+                <p class="text-xs font-bold text-slate-500 mb-2"
+                    style="text-transform:uppercase; letter-spacing:0.05em;">Your Documents</p>
+                {% for doc in documents %}
+                <a href="{{ url_for('chat', doc_id=doc.id) }}" class="doc-card"
+                    style="display:block; margin-bottom:0.5rem;">
+                    <div style="display:flex; align-items:center; gap:0.75rem;">
+                        <span class="material-symbols-outlined text-primary">description</span>
+                        <span class="font-medium">{{ doc.original_filename }}</span>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <label for="chatFileUpload" class="btn btn-primary" style="cursor:pointer;">
+                <span class="material-symbols-outlined" style="font-size:18px;">upload</span>
+                Upload Document
+            </label>
+            <input type="file" id="chatFileUpload" accept=".pdf,.docx,.txt" style="display:none"
+                onchange="uploadDocument(this)">
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Chat Panel -->
+    <div class="chat-panel">
+        <div class="chat-messages" id="chatMessages">
+            {% if current_doc %}
+            <div class="chat-message assistant fade-in">
+                <p>Hello. I have indexed <strong>{{ current_doc.original_filename }}</strong>. How can I assist your
+                    research today?</p>
+                <p class="chat-message-time">Research AI</p>
+            </div>
+            {% endif %}
+            {% for msg in messages %}
+            <div class="chat-message {{ msg.role }} fade-in">
+                <p>{{ msg.content }}</p>
+                {% if msg.role == 'assistant' %}
+                {% for cite in msg.to_dict().citations %}
+                <span class="chat-citation">Source: Chunk {{ cite.chunk_index + 1 }}</span>
+                {% endfor %}
+                {% endif %}
+                <p class="chat-message-time">{{ msg.created_at.strftime('%I:%M %p') }}</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="chat-input-area">
+            <input type="text" class="chat-input" id="chatInput" placeholder="Ask about the document..."
+                onkeypress="if(event.key==='Enter') sendChatMessage()" {% if not current_doc %}disabled{% endif %}>
+            <button class="chat-send-btn" onclick="sendChatMessage()" {% if not current_doc %}disabled{% endif %}>
+                <span class="material-symbols-outlined">send</span>
+            </button>
+        </div>
+        <p
+            style="text-align:center; font-size:0.625rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--slate-500); padding:0.5rem;">
+            AI can make mistakes. Verify important citations.</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let currentDocId = {{ current_doc.id if current_doc else 'null' }};
+    let currentPersona = 'normal';
+
+    function setPersona(persona, btn) {
+        currentPersona = persona;
+        document.querySelectorAll('.persona-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    function sendChatMessage() {
+        const input = document.getElementById('chatInput');
+        const query = input.value.trim();
+        if (!query || !currentDocId) return;
+
+        // Add user message to UI
+        addMessageToUI('user', query);
+        input.value = '';
+
+        // Show loading
+        const loadingId = 'loading-' + Date.now();
+        const loadingDiv = document.createElement('div');
+        loadingDiv.id = loadingId;
+        loadingDiv.className = 'chat-message assistant fade-in';
+        loadingDiv.innerHTML = '<div class="loading-spinner"></div>';
+        document.getElementById('chatMessages').appendChild(loadingDiv);
+        scrollChat();
+
+        fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query, document_id: currentDocId, persona: currentPersona })
+        })
+            .then(r => r.json().then(data => {
+                if (!r.ok) throw new Error(data.error || 'Server returned ' + r.status);
+                return data;
+            }))
+            .then(data => {
+                document.getElementById(loadingId).remove();
+                let citationsHtml = '';
+                if (data.citations) {
+                    data.citations.forEach(c => {
+                        citationsHtml += `<span class="chat-citation" title="${c.text}">Source: Chunk ${c.chunk_index + 1}</span> `;
+                    });
+                }
+                addMessageToUI('assistant', data.response, citationsHtml);
+            })
+            .catch((e) => {
+                document.getElementById(loadingId).remove();
+                addMessageToUI('assistant', 'Sorry, an error from the server: ' + e.message);
+                console.error("Chat Error:", e);
+            });
+    }
+
+    function addMessageToUI(role, content, extra = '') {
+        const div = document.createElement('div');
+        div.className = `chat-message ${role} fade-in`;
+        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        div.innerHTML = `<p>${content}</p>${extra}<p class="chat-message-time">${role === 'user' ? 'You' : 'Research AI'} · ${time}</p>`;
+        document.getElementById('chatMessages').appendChild(div);
+        scrollChat();
+    }
+
+    function scrollChat() {
+        const msgs = document.getElementById('chatMessages');
+        msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    // Auto-scroll on page load
+    if (document.getElementById('chatMessages')) scrollChat();
+</script>
+{% endblock %}

@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% set active_page = "analytics" %}
+{% block title %}Research Analytics — Smart Research AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Research Analytics</h2>
+        <p class="page-subtitle">Detailed breakdown of your academic progress and mastery.</p>
+    </div>
+</div>
+
+<div class="page-body space-y-6">
+    <!-- Stats Row -->
+    <div class="grid-4">
+        <div class="analytics-stat">
+            <div class="analytics-stat-icon"><span class="material-symbols-outlined">schedule</span></div>
+            <div>
+                <p class="analytics-stat-value">{{ (analytics.total_study_time / 60)|round(0)|int }}m</p>
+                <p class="analytics-stat-label">Total Study Time</p>
+            </div>
+            <span class="stat-card-change" style="margin-left:auto;">+12%</span>
+        </div>
+        <div class="analytics-stat">
+            <div class="analytics-stat-icon"><span class="material-symbols-outlined">verified</span></div>
+            <div>
+                <p class="analytics-stat-value">{{ analytics.average_accuracy }}%</p>
+                <p class="analytics-stat-label">Average Accuracy</p>
+            </div>
+            <span class="stat-card-change" style="margin-left:auto;">+3%</span>
+        </div>
+        <div class="analytics-stat">
+            <div class="analytics-stat-icon"><span class="material-symbols-outlined">description</span></div>
+            <div>
+                <p class="analytics-stat-value">{{ analytics.docs_analyzed }}</p>
+                <p class="analytics-stat-label">Questions Answered</p>
+            </div>
+            <span class="stat-card-change" style="margin-left:auto;">+{{ analytics.total_quizzes }}</span>
+        </div>
+        <div class="analytics-stat">
+            <div class="analytics-stat-icon"><span class="material-symbols-outlined">trending_up</span></div>
+            <div>
+                <p class="analytics-stat-value">Level {{ analytics.mastery_level }}</p>
+                <p class="analytics-stat-label">Mastery Level</p>
+            </div>
+            <span class="stat-card-change" style="margin-left:auto;">+2%</span>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <!-- Concept Mastery -->
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title">Concept Mastery</h4>
+                <a href="#" class="section-link">View details</a>
+            </div>
+            <div class="space-y-4">
+                {% if analytics.topic_mastery %}
+                {% for topic, score in analytics.topic_mastery.items() %}
+                <div>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
+                        <span style="font-size:0.875rem;">{{ topic }}</span>
+                        <span style="font-weight:700; color:var(--primary);">{{ score }}%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill"
+                            style="width:{{ score }}%; background: {% if score >= 70 %}var(--primary){% elif score >= 40 %}var(--accent-blue){% else %}var(--accent-amber){% endif %};">
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p style="color:var(--slate-500); text-align:center; padding:2rem;">Take some quizzes to see your
+                    concept mastery.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Quiz Performance -->
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title">Quiz Performance</h4>
+                <div style="display:flex; gap:1rem; font-size:0.75rem;">
+                    <span style="display:flex; align-items:center; gap:0.25rem;">
+                        <span style="width:8px; height:8px; border-radius:50%; background:var(--primary);"></span>
+                        Accuracy
+                    </span>
+                    <span style="display:flex; align-items:center; gap:0.25rem;">
+                        <span style="width:8px; height:8px; border-radius:50%; background:var(--slate-500);"></span>
+                        Avg. Score
+                    </span>
+                </div>
+            </div>
+            <div id="performanceChart"
+                style="min-height:200px; display:flex; align-items:end; gap:0.5rem; padding:1rem 0;">
+                {% if analytics.performance_history %}
+                {% for entry in analytics.performance_history %}
+                <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:0.25rem;">
+                    <div
+                        style="width:100%; background:var(--primary); border-radius:var(--radius-sm) var(--radius-sm) 0 0; height:{{ (entry.score * 1.5)|int }}px; min-height:4px; transition:height 0.5s ease;">
+                    </div>
+                    <span style="font-size:0.625rem; color:var(--slate-500);">{{ entry.date }}</span>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p style="color:var(--slate-500); text-align:center; width:100%; padding:2rem;">No quiz data yet.</p>
+                {% endif %}
+            </div>
+            <p style="font-size:0.75rem; color:var(--slate-500); font-style:italic;">Performance trend indicates high
+                retention for recent topics.</p>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <!-- Weak Topics -->
+        <div class="card">
+            <h4 class="card-title mb-4">Weak Topics</h4>
+            {% if analytics.weak_topics %}
+            {% for topic in analytics.weak_topics %}
+            <div class="weak-topic">
+                <p class="weak-topic-name">{{ topic.topic }}</p>
+                <p class="weak-topic-info">Accuracy: {{ topic.accuracy }}% ({{ topic.correct }}/{{ topic.total }})</p>
+                <p class="weak-topic-action review">↻ REVIEW SUGGESTED</p>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p style="color:var(--slate-500); text-align:center; padding:2rem;">No weak areas detected. Keep it up! 🎉
+            </p>
+            {% endif %}
+        </div>
+
+        <!-- Activity Heatmap -->
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title">Weekly Activity Heatmap</h4>
+                <div style="display:flex; align-items:center; gap:0.375rem; font-size:0.75rem; color:var(--slate-400);">
+                    Less
+                    <span class="heatmap-cell" style="width:16px; height:16px; background:rgba(16,183,127,0.1);"></span>
+                    <span class="heatmap-cell" style="width:16px; height:16px; background:rgba(16,183,127,0.3);"></span>
+                    <span class="heatmap-cell" style="width:16px; height:16px; background:rgba(16,183,127,0.6);"></span>
+                    <span class="heatmap-cell" style="width:16px; height:16px; background:var(--primary);"></span>
+                    More
+                </div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:0.375rem;">
+                {% for i in range(28) %}
+                <div class="heatmap-cell"
+                    style="background: rgba(16,183,127,{{ [0.1, 0.15, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]|random }});">
+                </div>
+                {% endfor %}
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:0.375rem; margin-top:0.5rem;">
+                {% for day in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] %}
+                <span style="font-size:0.625rem; color:var(--slate-500); text-align:center;">{{ day }}</span>
+                {% endfor %}
+            </div>
+            <div
+                style="display:flex; justify-content:space-between; margin-top:1.5rem; padding-top:1rem; border-top:1px solid var(--primary-border);">
+                <div>
+                    <p style="font-size:0.75rem; color:var(--slate-400);">Streak</p>
+                    <p style="font-size:1.25rem; font-weight:700;">{{ analytics.total_quizzes }} Days</p>
+                </div>
+                <div style="text-align:right;">
+                    <p style="font-size:0.75rem; color:var(--slate-400);">Peak Productivity</p>
+                    <p style="font-size:1.25rem; font-weight:700;">Saturday (10am - 2pm)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

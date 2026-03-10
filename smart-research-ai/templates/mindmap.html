@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+{% set active_page = "mindmap" %}
+{% block title %}Mind Map — Smart Research AI{% endblock %}
+
+{% block content %}
+<div style="display:flex; height:100vh; flex-direction:column;">
+    <!-- Header -->
+    <div
+        style="padding:1.5rem 2rem; display:flex; justify-content:space-between; align-items:center; position:relative; z-index:20;">
+        <div class="search-box">
+            <span class="material-symbols-outlined">search</span>
+            <input type="text" class="search-input" placeholder="Search nodes..."
+                style="background:rgba(31,41,55,0.8); backdrop-filter:blur(8px);">
+        </div>
+        <div style="display:flex; gap:0.75rem;">
+            {% if documents %}
+            <select id="mindmapDocSelect" class="form-select" onchange="loadMindMap(this.value)">
+                <option value="">Select a document...</option>
+                {% for doc in documents %}
+                <option value="{{ doc.id }}" {% if current_doc and doc.id==current_doc.id %}selected{% endif %}>{{
+                    doc.original_filename }}</option>
+                {% endfor %}
+            </select>
+            {% endif %}
+            <button class="btn btn-primary btn-sm" onclick="generateMindMap()" id="generateBtn">
+                <span class="material-symbols-outlined" style="font-size:16px;">auto_awesome</span>
+                GENERATE
+            </button>
+        </div>
+    </div>
+
+    <!-- Mind Map Canvas -->
+    <div class="mindmap-canvas" id="mindmapCanvas" style="position:relative; flex:1; overflow:auto;">
+        <!-- Loading State -->
+        <div id="mindmapLoading"
+            style="display:none; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center;">
+            <div class="loading-spinner" style="margin:0 auto 1rem;"></div>
+            <h3 style="color:var(--slate-400);">Generating mind map with AI...</h3>
+            <p style="color:var(--slate-500); font-size:0.875rem; margin-top:0.5rem;">This may take a few seconds</p>
+        </div>
+
+        <!-- Empty State -->
+        <div id="mindmapEmpty"
+            style="{% if current_doc %}display:none;{% endif %} position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:64px; color:var(--slate-600);">hub</span>
+            <h3 style="color:var(--slate-400); margin-top:1rem;">Select a document to generate a mind map</h3>
+            <p style="color:var(--slate-500); font-size:0.875rem; margin-top:0.5rem;">Upload a document first, then
+                select it from the dropdown above</p>
+        </div>
+
+        <!-- SVG Lines Layer -->
+        <svg id="mindmapSvg"
+            style="position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1;"></svg>
+
+        <!-- Nodes Container -->
+        <div id="mindmapNodes" style="position:relative; z-index:2;"></div>
+    </div>
+
+    <!-- Floating Controls -->
+    <div class="mindmap-controls">
+        <button class="mindmap-control-btn" onclick="zoomIn()"><span
+                class="material-symbols-outlined">add</span></button>
+        <button class="mindmap-control-btn" onclick="zoomOut()"><span
+                class="material-symbols-outlined">remove</span></button>
+        <button class="mindmap-control-btn" onclick="resetZoom()"><span
+                class="material-symbols-outlined">restart_alt</span></button>
+    </div>
+
+    <!-- Bottom Info -->
+    {% if current_doc %}
+    <div
+        style="position:absolute; bottom:2rem; left:calc(260px + 2rem); display:flex; flex-direction:column; gap:0.25rem;">
+        <h4 style="font-size:0.875rem; font-weight:700;">{{ current_doc.original_filename }} Workspace</h4>
+        <p style="font-size:0.625rem; color:rgba(16,183,127,0.6); text-transform:uppercase; letter-spacing:0.05em;">Last
+            synced: just now</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let currentMindmapDocId = {{ current_doc.id if current_doc else 'null' }};
+    let zoomLevel = 1;
+
+    const branchColors = [
+        '#10B77F', '#6366F1', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'
+    ];
+
+    function loadMindMap(docId) {
+        if (docId) window.location.href = '/mindmap/' + docId;
+    }
+
+    function generateMindMap() {
+        if (!currentMindmapDocId) {
+            if (typeof showToast === 'function') showToast('Please select a document first', 'error');
+            return;
+        }
+
+        const loading = document.getElementById('mindmapLoading');
+        const empty = document.getElementById('mindmapEmpty');
+        const nodes = document.getElementById('mindmapNodes');
+        const svg = document.getElementById('mindmapSvg');
+        const btn = document.getElementById('generateBtn');
+
+        loading.style.display = 'block';
+        empty.style.display = 'none';
+        nodes.innerHTML = '';
+        svg.innerHTML = '';
+        btn.disabled = true;
+        btn.style.opacity = '0.5';
+
+        fetch('/api/mindmap', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ document_id: currentMindmapDocId })
+        })
+            .then(r => r.json())
+            .then(data => {
+                loading.style.display = 'none';
+                btn.disabled = false;
+                btn.style.opacity = '1';
+                if (data.mindmap) {
+                    renderMindMap(data.mindmap);
+                } else {
+                    empty.style.display = 'block';
+                    if (typeof showToast === 'function') showToast(data.error || 'Failed to generate mind map', 'error');
+                }
+            })
+            .catch(err => {
+                loading.style.display = 'none';
+                btn.disabled = false;
+                btn.style.opacity = '1';
+                empty.style.display = 'block';
+                if (typeof showToast === 'function') showToast('Error generating mind map', 'error');
+            });
+    }
+
+    function renderMindMap(data) {
+        const nodes = document.getElementById('mindmapNodes');
+        const svg = document.getElementById('mindmapSvg');
+        const canvas = document.getElementById('mindmapCanvas');
+        nodes.innerHTML = '';
+        svg.innerHTML = '';
+
+        const cw = canvas.clientWidth;
+        const ch = canvas.clientHeight;
+        const cx = cw / 2;
+        const cy = ch / 2;
+
+        // Central node
+        const centralNode = document.createElement('div');
+        centralNode.className = 'mindmap-node mindmap-node-central';
+        centralNode.style.cssText = `position:absolute; top:${cy}px; left:${cx}px; transform:translate(-50%,-50%); z-index:10; min-width:200px; max-width:280px; text-align:center;`;
+        centralNode.innerHTML = `
+            <p style="font-size:0.625rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--primary); font-weight:700; margin-bottom:0.25rem;">Central Topic</p>
+            <h2 style="font-size:1.25rem; font-weight:700;">${escapeHtml(data.central_topic)}</h2>
+            <div style="margin-top:0.75rem; display:flex; justify-content:center; gap:0.25rem;">
+                <span style="width:8px; height:8px; border-radius:50%; background:var(--primary);"></span>
+                <span style="width:8px; height:8px; border-radius:50%; background:rgba(16,183,127,0.4);"></span>
+                <span style="width:8px; height:8px; border-radius:50%; background:rgba(16,183,127,0.4);"></span>
+            </div>
+        `;
+        nodes.appendChild(centralNode);
+
+        const branches = data.branches || [];
+        const numBranches = branches.length;
+        const radius = Math.min(cw, ch) * 0.33;
+
+        branches.forEach((branch, i) => {
+            const angle = (2 * Math.PI * i / numBranches) - Math.PI / 2;
+            const bx = cx + radius * Math.cos(angle);
+            const by = cy + radius * Math.sin(angle);
+            const color = branchColors[i % branchColors.length];
+
+            // Branch node
+            const branchNode = document.createElement('div');
+            branchNode.className = 'mindmap-node fade-in';
+            branchNode.style.cssText = `position:absolute; top:${by}px; left:${bx}px; transform:translate(-50%,-50%); min-width:180px; max-width:240px; border-left:3px solid ${color}; animation-delay:${i * 0.1}s;`;
+            branchNode.innerHTML = `
+                <h3 style="font-weight:700; margin-bottom:0.5rem; color:${color};">${escapeHtml(branch.title)}</h3>
+                <p style="font-size:0.75rem; color:var(--slate-400); line-height:1.5;">${escapeHtml(branch.description || '')}</p>
+                <div style="margin-top:0.75rem; display:flex; align-items:center; justify-content:space-between;">
+                    <span style="font-size:0.625rem; font-weight:700; color:${color}; opacity:0.8;">${(branch.sub_nodes || []).length} SUB-NODES</span>
+                    <span class="material-symbols-outlined" style="font-size:16px; color:${color}; cursor:pointer;" onclick="toggleSubNodes(this, ${i})">${(branch.sub_nodes && branch.sub_nodes.length) ? 'expand_more' : ''}</span>
+                </div>
+                <div class="sub-nodes-container" id="subNodes-${i}" style="display:none; margin-top:0.75rem; border-top:1px solid var(--slate-700); padding-top:0.75rem;">
+                    ${(branch.sub_nodes || []).map(sn => `<div style="font-size:0.75rem; color:var(--slate-300); padding:0.25rem 0; display:flex; align-items:flex-start; gap:0.5rem;">
+                        <span style="color:${color}; font-size:8px; margin-top:5px;">●</span>
+                        <span>${escapeHtml(sn)}</span>
+                    </div>`).join('')}
+                </div>
+            `;
+            nodes.appendChild(branchNode);
+
+            // Draw SVG line from center to branch
+            drawLine(svg, cx, cy, bx, by, color);
+        });
+    }
+
+    function drawLine(svg, x1, y1, x2, y2, color) {
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', x1);
+        line.setAttribute('y1', y1);
+        line.setAttribute('x2', x2);
+        line.setAttribute('y2', y2);
+        line.setAttribute('stroke', color);
+        line.setAttribute('stroke-width', '2');
+        line.setAttribute('stroke-opacity', '0.4');
+        line.setAttribute('stroke-dasharray', '6,4');
+        svg.appendChild(line);
+    }
+
+    function toggleSubNodes(btn, index) {
+        const container = document.getElementById('subNodes-' + index);
+        if (container.style.display === 'none') {
+            container.style.display = 'block';
+            btn.textContent = 'expand_less';
+        } else {
+            container.style.display = 'none';
+            btn.textContent = 'expand_more';
+        }
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text || '';
+        return div.innerHTML;
+    }
+
+    function zoomIn() {
+        zoomLevel = Math.min(zoomLevel + 0.1, 2);
+        applyZoom();
+    }
+
+    function zoomOut() {
+        zoomLevel = Math.max(zoomLevel - 0.1, 0.5);
+        applyZoom();
+    }
+
+    function resetZoom() {
+        zoomLevel = 1;
+        applyZoom();
+    }
+
+    function applyZoom() {
+        const canvas = document.getElementById('mindmapCanvas');
+        canvas.style.transform = `scale(${zoomLevel})`;
+        canvas.style.transformOrigin = 'center center';
+    }
+
+    // Auto-generate if a document is selected
+    if (currentMindmapDocId) {
+        generateMindMap();
+    }
+</script>
+{% endblock %}

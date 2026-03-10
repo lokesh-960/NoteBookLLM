@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% set active_page = "dashboard" %}
+{% block title %}Dashboard — Smart Research AI{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Research Dashboard</h2>
+        <p class="page-subtitle">Welcome back, Scholar. Your library is up to date.</p>
+    </div>
+    <div class="page-actions">
+        <div class="search-box">
+            <span class="material-symbols-outlined">search</span>
+            <input type="text" class="search-input" placeholder="Search resources...">
+        </div>
+        <label for="fileUpload" class="btn btn-primary" style="cursor:pointer;">
+            <span class="material-symbols-outlined" style="font-size:18px;">add</span>
+            New Research
+        </label>
+        <input type="file" id="fileUpload" accept=".pdf,.docx,.txt" style="display:none"
+            onchange="uploadDocument(this)">
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="grid-12">
+        <!-- Left Column -->
+        <div class="col-span-8 space-y-6">
+            <!-- Recent Documents -->
+            <section>
+                <div class="section-header">
+                    <h3 class="section-title">
+                        <span class="material-symbols-outlined">folder_open</span>
+                        Recent Documents
+                    </h3>
+                    <a href="#" class="section-link">View Library</a>
+                </div>
+                <div class="grid-3" id="documentsGrid">
+                    {% if documents %}
+                    {% for doc in documents %}
+                    <a href="{{ url_for('chat', doc_id=doc.id) }}" class="doc-card">
+                        <div
+                            class="card-icon {% if doc.file_type == 'pdf' %}red{% elif doc.file_type == 'docx' %}blue{% else %}amber{% endif %}">
+                            <span class="material-symbols-outlined">
+                                {% if doc.file_type == 'pdf' %}picture_as_pdf{% elif doc.file_type == 'docx'
+                                %}description{% else %}note_alt{% endif %}
+                            </span>
+                        </div>
+                        <h4 class="doc-card-title">{{ doc.original_filename }}</h4>
+                        <p class="doc-card-date">{{ doc.uploaded_at.strftime('Edited %b %d, %Y') }}</p>
+                    </a>
+                    {% endfor %}
+                    {% else %}
+                    <div class="upload-area" onclick="document.getElementById('fileUpload').click()"
+                        style="grid-column: span 3;">
+                        <span class="material-symbols-outlined">cloud_upload</span>
+                        <p>Upload your first document (PDF, DOCX, or TXT)</p>
+                        <p class="text-xs text-slate-500 mt-2">Click here or use the "New Research" button</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </section>
+
+            <!-- Recently Generated -->
+            <section>
+                <div class="section-header">
+                    <h3 class="section-title">
+                        <span class="material-symbols-outlined">psychology</span>
+                        Recently Generated
+                    </h3>
+                </div>
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Generated Item</th>
+                                <th style="text-align:right">Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if recent_items %}
+                            {% for item in recent_items %}
+                            <tr>
+                                <td><span
+                                        class="badge {% if item.type == 'QUIZ' %}badge-primary{% elif item.type == 'MAP' %}badge-purple{% else %}badge-amber{% endif %}">{{
+                                        item.type }}</span></td>
+                                <td style="font-weight:500; color: var(--slate-200);">{{ item.name }}</td>
+                                <td style="text-align:right; color: var(--slate-400);">{{ item.date }}</td>
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            <tr>
+                                <td colspan="3" style="text-align:center; color: var(--slate-500); padding: 2rem;">No
+                                    generated items yet. Upload a document and start exploring!</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% set active_page = "reports" %}
+{% block title %}Research Reports — Smart Research AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Research Reports</h2>
+        <p class="page-subtitle" style="color:var(--primary);">Generate scholarly documents with AI precision</p>
+    </div>
+</div>
+
+<div class="page-body space-y-6">
+    <!-- Document Selector -->
+    <div class="card" style="padding:1rem 1.5rem;">
+        <div style="display:flex; align-items:center; gap:1rem;">
+            <span class="material-symbols-outlined text-primary">description</span>
+            <select id="reportDocSelect" class="form-select" style="flex:1;">
+                <option value="">Select a document...</option>
+                {% for doc in documents %}
+                <option value="{{ doc.id }}">{{ doc.original_filename }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <!-- Generate New Report -->
+    <div class="section-header">
+        <h3 class="section-title">
+            <span class="material-symbols-outlined">add_circle</span>
+            Generate New Report
+        </h3>
+    </div>
+    <div class="grid-4">
+        <div class="studio-card">
+            <div class="card-icon green"><span class="material-symbols-outlined">summarize</span></div>
+            <h3 style="font-weight:700; margin-bottom:0.5rem;">Executive Summary</h3>
+            <p style="font-size:0.875rem; color:var(--slate-400); margin-bottom:1rem; line-height:1.5;">A concise
+                overview of key findings and critical insights from your research data.</p>
+            <button class="btn btn-primary w-full" onclick="generateReport('summary')">
+                <span class="material-symbols-outlined" style="font-size:16px;">bolt</span>
+                Generate
+            </button>
+        </div>
+        <div class="studio-card">
+            <div class="card-icon blue"><span class="material-symbols-outlined">menu_book</span></div>
+            <h3 style="font-weight:700; margin-bottom:0.5rem;">Study Guide</h3>
+            <p style="font-size:0.875rem; color:var(--slate-400); margin-bottom:1rem; line-height:1.5;">Comprehensive
+                learning material organized by topics and key concepts.</p>
+            <button class="btn btn-primary w-full" onclick="generateReport('study_guide')">
+                <span class="material-symbols-outlined" style="font-size:16px;">bolt</span>
+                Generate
+            </button>
+        </div>
+        <div class="studio-card">
+            <div class="card-icon amber"><span class="material-symbols-outlined">fact_check</span></div>
+            <h3 style="font-weight:700; margin-bottom:0.5rem;">Literature Review</h3>
+            <p style="font-size:0.875rem; color:var(--slate-400); margin-bottom:1rem; line-height:1.5;">Critical
+                analysis and synthesis of scholarly sources and published works.</p>
+            <button class="btn btn-primary w-full" onclick="generateReport('lit_review')">
+                <span class="material-symbols-outlined" style="font-size:16px;">bolt</span>
+                Generate
+            </button>
+        </div>
+        <div class="studio-card">
+            <div class="card-icon purple"><span class="material-symbols-outlined">query_stats</span></div>
+            <h3 style="font-weight:700; margin-bottom:0.5rem;">Research Brief</h3>
+            <p style="font-size:0.875rem; color:var(--slate-400); margin-bottom:1rem; line-height:1.5;">Quick,
+                data-driven summary focusing on specific metrics and trends.</p>
+            <button class="btn btn-primary w-full" onclick="generateReport('research_brief')">
+                <span class="material-symbols-outlined" style="font-size:16px;">bolt</span>
+                Generate
+            </button>
+        </div>
+    </div>
+
+    <!-- Report Output -->
+    <div id="reportOutput" style="display:none;">
+        <div class="section-header">
+            <h3 class="section-title" id="reportOutputTitle">
+                <span class="material-symbols-outlined">description</span>
+                <span>Generated Report</span>
+            </h3>
+            <button class="btn btn-outline btn-sm"
+                onclick="document.getElementById('reportOutput').style.display='none'">Close</button>
+        </div>
+        <div class="card" id="reportOutputContent"
+            style="line-height:1.8; color:var(--slate-300); white-space:pre-wrap;"></div>
+    </div>
+
+    <!-- Recent Reports -->
+    <section>
+        <div class="section-header">
+            <h3 class="section-title">
+                <span class="material-symbols-outlined">history</span>
+                Recent Reports
+            </h3>
+            <a href="#" class="section-link">View All</a>
+        </div>
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Report Name</th>
+                        <th>Type</th>
+                        <th>Date Generated</th>
+                        <th style="text-align:right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if reports %}
+                    {% for report in reports %}
+                    <tr onclick="showReport({{ report.id }}, '{{ report.title }}', `{{ report.content|e }}`)">
+                        <td>
+                            <div style="display:flex; align-items:center; gap:0.75rem;">
+                                <span class="material-symbols-outlined"
+                                    style="color:var(--accent-red);">picture_as_pdf</span>
+                                <span style="font-weight:500; color:var(--slate-200);">{{ report.title }}</span>
+                            </div>
+                        </td>
+                        <td><span
+                                class="badge {% if report.report_type == 'summary' %}badge-primary{% elif report.report_type == 'study_guide' %}badge-blue{% elif report.report_type == 'lit_review' %}badge-amber{% else %}badge-purple{% endif %}">{{
+                                report.report_type|upper }}</span></td>
+                        <td style="color:var(--slate-400);">{{ report.created_at.strftime('%b %d, %Y • %H:%M') }}</td>
+                        <td style="text-align:right;">
+                            <span class="text-primary font-bold text-sm" style="cursor:pointer;">Preview</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="4" style="text-align:center; color:var(--slate-500); padding:2rem;">No reports
+                            generated yet.</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function generateReport(type) {
+        const docId = document.getElementById('reportDocSelect').value;
+        if (!docId) { showToast('Please select a document first', 'error'); return; }
+
+        const titles = { summary: 'Executive Summary', study_guide: 'Study Guide', lit_review: 'Literature Review', research_brief: 'Research Brief' };
+        document.getElementById('reportOutputTitle').innerHTML = `<span class="material-symbols-outlined">description</span><span>Generating ${titles[type]}...</span>`;
+        document.getElementById('reportOutputContent').innerHTML = '<div style="display:flex; align-items:center; justify-content:center; padding:3rem;"><div class="loading-spinner"></div></div>';
+        document.getElementById('reportOutput').style.display = 'block';
+
+        fetch('/api/reports/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ document_id: parseInt(docId), report_type: type })
+        })
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('reportOutputTitle').innerHTML = `<span class="material-symbols-outlined">description</span><span>${data.report.title}</span>`;
+                document.getElementById('reportOutputContent').textContent = data.report.content;
+                showToast('Report generated successfully!', 'success');
+            });
+    }
+
+    function showReport(id, title, content) {
+        document.getElementById('reportOutputTitle').innerHTML = `<span class="material-symbols-outlined">description</span><span>${title}</span>`;
+        document.getElementById('reportOutputContent').textContent = content;
+        document.getElementById('reportOutput').style.display = 'block';
+    }
+</script>
+{% endblock %}

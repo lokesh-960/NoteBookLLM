@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Research AI — Turn Documents Into Intelligent Knowledge Systems</title>
+    <meta name="description" content="Transform your static documents into dynamic, actionable intelligence using premium analytical tools. Designed for scholars, analysts, and thinkers.">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="landing-nav">
+        <div class="landing-nav-brand">
+            <span class="material-symbols-outlined text-primary">auto_stories</span>
+            <span>Smart Research AI</span>
+        </div>
+        <div class="landing-nav-links">
+            <a href="#features">Features</a>
+            <a href="#retention">Solutions</a>
+            <a href="#cta">About</a>
+            <a href="{{ url_for('dashboard') }}">Login</a>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-sm">Get Started</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="landing-hero">
+        <div>
+            <div class="hero-badge">NEW: MULTI-MODEL ANALYSIS</div>
+            <h1 class="hero-title">Turn Documents Into <em>Intelligent</em> Knowledge Systems</h1>
+            <p class="hero-subtitle">Experience the power of Smart Research AI to transform your static documents into dynamic, actionable intelligence using premium analytical tools. Designed for scholars, analysts, and thinkers.</p>
+            <div class="hero-buttons">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg">Start Researching →</a>
+                <a href="#features" class="btn btn-outline btn-lg">View Demo ⓘ</a>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div style="text-align: center;">
+                <span class="material-symbols-outlined" style="font-size: 80px; color: var(--primary); opacity: 0.6;">auto_stories</span>
+                <div style="margin-top: 1.5rem; background: var(--primary-light); border: 1px solid var(--primary-border); border-radius: var(--radius); padding: 0.75rem 1rem; display: inline-flex; align-items: center; gap: 0.5rem;">
+                    <span class="material-symbols-outlined text-primary" style="font-size: 18px;">psychology</span>
+                    <span style="font-size: 0.875rem;">Analysis Engine V4.2</span>
+                    <span style="font-size: 0.75rem; color: var(--slate-400); margin-left: 0.5rem;">Processing complex legal corpus...</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Intelligence Features -->
+    <section class="landing-section" id="features">
+        <div class="landing-section-label">Core Intelligence</div>
+        <h2 class="landing-section-title">Transform Your Academic Workflow</h2>
+        <p class="landing-section-subtitle">Our suite of AI-driven features is designed for the modern researcher seeking depth, clarity, and rapid synthesis of vast information.</p>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="feature-card-icon"><span class="material-symbols-outlined">chat</span></div>
+                <h3>AI Chat</h3>
+                <p>Engage in deep dialogue with your data, using context-aware querying and semantic search.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-card-icon"><span class="material-symbols-outlined">podcasts</span></div>
+                <h3>Podcast Generation</h3>
+                <p>Convert complex academic papers into professional, listenable audio summaries for the commute.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-card-icon"><span class="material-symbols-outlined">play_circle</span></div>
+                <h3>Explainer Video</h3>
+                <p>Generate cinematic visual summaries that break down intricate concepts into digestible scenes.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-card-icon"><span class="material-symbols-outlined">slideshow</span></div>
+                <h3>Slide Deck Builder</h3>
+                <p>Automate the creation of professional presentations directly from your research corpus.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-card-icon"><span class="material-symbols-outlined">hub</span></div>
+                <h3>Mind Mapping</h3>
+                <p>Visualize invisible connections between disparate concepts across thousands of documents.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-card-icon"><span class="material-symbols-outlined">summarize</span></div>
+                <h3>Comprehensive Reports</h3>
+                <p>In-depth academic and business summaries generated with professional citation standards.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mastery & Retention -->
+    <section class="landing-section" id="retention">
+        <div class="landing-section-label">Mastery & Retention</div>
+        <h2 class="landing-section-title">Retain Knowledge Like Never Before</h2>
+        <div class="retention-icons">
+            <div class="retention-item">
+                <div class="retention-item-icon"><span class="material-symbols-outlined">style</span></div>
+                <span>Flashcards</span>
+            </div>
+            <div class="retention-item">
+                <div class="retention-item-icon"><span class="material-symbols-outlined">quiz</span></div>
+                <span>Smart Quizzes</span>
+            </div>
+            <div class="retention-item">
+                <div class="retention-item-icon"><span class="material-symbols-outlined">bar_chart</span></div>
+                <span>Infographics</span>
+            </div>
+            <div class="retention-item">
+                <div class="retention-item-icon"><span class="material-symbols-outlined">table_chart</span></div>
+                <span>Data Tables</span>
+            </div>
+            <div class="retention-item">
+                <div class="retention-item-icon"><span class="material-symbols-outlined">sticky_note_2</span></div>
+                <span>Smart Notes</span>
+            </div>
+            <div class="retention-item">
+                <div class="retention-item-icon"><span class="material-symbols-outlined">monitoring</span></div>
+                <span>Analytics</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <div class="landing-cta" id="cta">
+        <h2>Ready to Elevate Your Research?</h2>
+        <p>Join 50,000+ researchers, students, and professionals who are transforming the way they interact with information.</p>
+        <div style="display: flex; gap: 1rem; justify-content: center;">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-lg" style="background: var(--bg-dark); color: var(--primary);">Get Started Free</a>
+            <a href="#features" class="btn btn-lg btn-outline" style="color: var(--bg-dark); border-color: var(--bg-dark);">Schedule Demo</a>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="landing-footer">
+        <div class="landing-footer-brand">
+            <div style="display: flex; align-items: center; gap: 0.5rem; font-weight: 700;">
+                <span class="material-symbols-outlined text-primary">auto_stories</span>
+                Smart Research AI
+            </div>
+            <p>Pioneering the next generation of academic and corporate intelligence. Turning static information into dynamic systems of thought.</p>
+        </div>
+        <div>
+            <h4>Platform</h4>
+            <a href="{{ url_for('chat') }}">AI Chat</a>
+            <a href="{{ url_for('studio') }}">Studio</a>
+            <a href="{{ url_for('mindmap') }}">Mind Mapping</a>
+            <a href="{{ url_for('reports') }}">Reports</a>
+        </div>
+        <div>
+            <h4>Company</h4>
+            <a href="#">About</a>
+            <a href="#">Privacy</a>
+            <a href="#">Terms</a>
+            <a href="#">Ethics</a>
+        </div>
+        <div>
+            <h4>Connect</h4>
+            <a href="#">Twitter</a>
+            <a href="#">LinkedIn</a>
+            <a href="#">GitHub</a>
+            <a href="#">Discord</a>
+        </div>
+    </footer>
+
+    <div class="landing-copyright">
+        <span>© 2024 Smart Research AI. All rights reserved.</span>
+        <span>Modernizing Intelligence · Dark Academia Edition</span>
+    </div>
+</body>
+</html>

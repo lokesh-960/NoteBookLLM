@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+venv/
+.venv/
+env/
+.env
+instance/
+smart-research-ai/faiss_indices/
+smart-research-ai/generated_media/
+smart-research-ai/uploads/
+*.mp4
+*.mp3
+*.wav
+*.sqlite3
+smart-research-ai/video_*
+TEMP_MPY_*
+.DS_Store

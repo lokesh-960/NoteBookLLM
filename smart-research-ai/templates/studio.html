@@ -1,0 +1,603 @@
+{% extends "base.html" %}
+{% set active_page = "studio" %}
+{% block title %}Creative Studio — Smart Research AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Creative Studio</h2>
+        <p class="page-subtitle">Generate quizzes, flashcards, videos, podcasts, and more from your research.</p>
+    </div>
+    <div class="page-actions">
+        <div class="search-box">
+            <span class="material-symbols-outlined">search</span>
+            <input type="text" class="search-input" placeholder="Search creations...">
+        </div>
+    </div>
+</div>
+
+<div class="page-body space-y-6">
+    <!-- Document Selector -->
+    <div class="card" style="padding:1rem 1.5rem;">
+        <div style="display:flex; align-items:center; gap:1rem;">
+            <span class="material-symbols-outlined text-primary">description</span>
+            <select id="studioDocSelect" class="form-select" style="flex:1;">
+                <option value="">Select a document to generate from...</option>
+                {% for doc in documents %}
+                <option value="{{ doc.id }}">{{ doc.original_filename }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <!-- Studio Hub Cards -->
+    <div class="section-header">
+        <h3 class="section-title">
+            <span class="material-symbols-outlined">add_circle</span>
+            Generate New Content
+        </h3>
+    </div>
+    <div class="grid-4">
+        <!-- Quiz Card -->
+        <div class="studio-card">
+            <div class="card-icon green"><span class="material-symbols-outlined">quiz</span></div>
+            <h3 style="font-weight:700; margin-bottom:0.5rem;">Generate Quiz</h3>
+            <p style="font-size:0.875rem; color:var(--slate-400); margin-bottom:1rem; line-height:1.5;">AI-generated
+                MCQs with adjustable difficulty to test your knowledge.</p>
+            <div style="display:flex; gap:0.5rem; margin-bottom:1rem;">
+                <select id="quizDifficulty" class="form-select" style="font-size:0.75rem; padding:0.375rem 0.5rem;">
+                    <option value="easy">Easy</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="hard">Hard</option>
+                </select>
+                <select id="quizCount" class="form-select" style="font-size:0.75rem; padding:0.375rem 0.5rem;">
+                    <option value="5">5 Qs</option>
+                    <option value="10">10 Qs</option>
+                    <option value="15">15 Qs</option>
+                </select>
+            </div>
+            <button class="btn btn-primary w-full" onclick="generateQuiz()">
+                <span class="material-symbols-outlined" style="font-size:16px;">bolt</span>
+                Generate
+            </button>
+        </div>
+
+        <!-- Flashcards Card -->
+        <div class="studio-card">
+            <div class="card-icon amber"><span class="material-symbols-outlined">style</span></div>
+            <h3 style="font-weight:700; margin-bottom:0.5rem;">Flashcards</h3>
+            <p style="font-size:0.875rem; color:var(--slate-400); margin-bottom:1rem; line-height:1.5;">Auto-generate
+                Q&A flashcards for spaced repetition studying.</p>
+            <button class="btn btn-primary w-full" onclick="generateFlashcards()">
+                <span class="material-symbols-outlined" style="font-size:16px;">bolt</span>
+                Generate
+            </button>
+        </div>
+
+        <!-- Summary Card -->
+        <div class="studio-card">
+            <div class="card-icon blue"><span class="material-symbols-outlined">summarize</span></div>
+            <h3 style="font-weight:700; margin-bottom:0.5rem;">Summary</h3>
+            <p style="font-size:0.875rem; color:var(--slate-400); margin-bottom:1rem; line-height:1.5;">Generate concise
+                or detailed summaries of your documents.</p>
+            <div style="display:flex; gap:0.5rem; margin-bottom:1rem;">
+                <select id="summaryType" class="form-select"
+                    style="font-size:0.75rem; padding:0.375rem 0.5rem; flex:1;">
+                    <option value="short">Short</option>
+                    <option value="detailed">Detailed</option>
+                </select>
+            </div>
+            <button class="btn btn-primary w-full" onclick="generateSummary()">
+                <span class="material-symbols-outlined" style="font-size:16px;">bolt</span>
+                Generate
+            </button>
+        </div>
+
+        <!-- Exam Simulation Card -->
+        <div class="studio-card">
+            <div class="card-icon purple"><span class="material-symbols-outlined">timer</span></div>
+            <h3 style="font-weight:700; margin-bottom:0.5rem;">Exam Mode</h3>
+            <p style="font-size:0.875rem; color:var(--slate-400); margin-bottom:1rem; line-height:1.5;">Timed exam
+                simulation with score calculation and performance summary.</p>
+            <button class="btn btn-primary w-full" onclick="startExam()">
+                <span class="material-symbols-outlined" style="font-size:16px;">bolt</span>
+                Start Exam
+            </button>
+        </div>
+
+        <!-- Generate Video Card -->
+        <div class="studio-card">
+            <div class="card-icon red"><span class="material-symbols-outlined">videocam</span></div>
+            <h3 style="font-weight:700; margin-bottom:0.5rem;">Generate Video</h3>
+            <p style="font-size:0.875rem; color:var(--slate-400); margin-bottom:1rem; line-height:1.5;">AI-generated
+                video script with scenes, narration, and visual cues.</p>
+            <div style="display:flex; gap:0.5rem; margin-bottom:1rem;">
+                <select id="videoStyle" class="form-select" style="font-size:0.75rem; padding:0.375rem 0.5rem; flex:1;">
+                    <option value="educational">Educational</option>
+                    <option value="presentation">Presentation</option>
+                    <option value="storytelling">Storytelling</option>
+                </select>
+            </div>
+            <button class="btn btn-primary w-full" onclick="generateVideo()">
+                <span class="material-symbols-outlined" style="font-size:16px;">bolt</span>
+                Generate
+            </button>
+        </div>
+
+        <!-- Generate Podcast Card -->
+        <div class="studio-card">
+            <div class="card-icon" style="background:rgba(236,72,153,0.15); color:#EC4899;"><span
+                    class="material-symbols-outlined">podcasts</span></div>
+            <h3 style="font-weight:700; margin-bottom:0.5rem;">Audio Podcast</h3>
+            <p style="font-size:0.875rem; color:var(--slate-400); margin-bottom:1rem; line-height:1.5;">AI-generated
+                podcast script with segments, speakers, and show notes.</p>
+            <div style="display:flex; gap:0.5rem; margin-bottom:1rem;">
+                <select id="podcastFormat" class="form-select"
+                    style="font-size:0.75rem; padding:0.375rem 0.5rem; flex:1;">
+                    <option value="solo">Solo Host</option>
+                    <option value="interview">Interview</option>
+                    <option value="discussion">Panel Discussion</option>
+                </select>
+            </div>
+            <button class="btn btn-primary w-full" onclick="generatePodcast()">
+                <span class="material-symbols-outlined" style="font-size:16px;">bolt</span>
+                Generate
+            </button>
+        </div>
+    </div>
+
+    <!-- Generated Content Display Area -->
+    <div id="studioOutput" class="space-y-4" style="display:none;">
+        <div class="section-header">
+            <h3 class="section-title" id="outputTitle">
+                <span class="material-symbols-outlined">auto_awesome</span>
+                <span>Generated Content</span>
+            </h3>
+            <button class="btn btn-outline btn-sm"
+                onclick="document.getElementById('studioOutput').style.display='none'">Close</button>
+        </div>
+        <div id="outputContent" class="card"></div>
+    </div>
+
+    <!-- Recent Quizzes / Flashcards -->
+    {% if quizzes %}
+    <section>
+        <div class="section-header">
+            <h3 class="section-title">
+                <span class="material-symbols-outlined">history</span>
+                Recent Quizzes
+            </h3>
+        </div>
+        <div class="grid-3">
+            {% for quiz in quizzes %}
+            <div class="studio-card" style="cursor:pointer;" onclick="showQuiz({{ quiz.id }})">
+                <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
+                    <span class="badge badge-primary">{{ quiz.difficulty }}</span>
+                    <span style="font-size:0.75rem; color:var(--slate-400);">{{ quiz.num_questions }} questions</span>
+                </div>
+                <h4 style="font-weight:700;">{{ quiz.title }}</h4>
+                <p style="font-size:0.75rem; color:var(--slate-400); margin-top:0.25rem;">{{
+                    quiz.created_at.strftime('%b %d, %Y') }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function getSelectedDocId() {
+        const sel = document.getElementById('studioDocSelect');
+        if (!sel.value) { showToast('Please select a document first', 'error'); return null; }
+        return sel.value;
+    }
+
+    function generateQuiz() {
+        const docId = getSelectedDocId();
+        if (!docId) return;
+        const difficulty = document.getElementById('quizDifficulty').value;
+        const numQ = document.getElementById('quizCount').value;
+        showOutputLoading('Generating Quiz...');
+
+        fetch('/api/quiz/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ document_id: parseInt(docId), difficulty, num_questions: parseInt(numQ) })
+        })
+            .then(r => r.json())
+            .then(data => {
+                if (data.quiz) renderQuiz(data.quiz);
+                else showToast('Failed to generate quiz', 'error');
+            })
+            .catch(() => showToast('Error generating quiz', 'error'));
+    }
+
+    function renderQuiz(quiz) {
+        document.getElementById('outputTitle').innerHTML = '<span class="material-symbols-outlined">quiz</span><span>Quiz: ' + quiz.title + '</span>';
+        let html = '<div id="quizContainer" data-quiz-id="' + quiz.id + '">';
+        quiz.questions.forEach((q, i) => {
+            html += `<div class="quiz-question fade-in" style="animation-delay:${i * 0.1}s">
+            <p class="quiz-question-text">${i + 1}. ${q.question}</p>`;
+            q.options.forEach((opt, j) => {
+                const letter = String.fromCharCode(65 + j);
+                html += `<div class="quiz-option" data-q="${i}" data-a="${letter}" onclick="selectOption(this, ${i}, '${letter}')">
+                <div class="quiz-option-radio"></div>
+                <span>${opt}</span>
+            </div>`;
+            });
+            html += '</div>';
+        });
+        html += `<button class="btn btn-primary btn-lg" onclick="submitQuiz(${quiz.id})" style="margin-top:1rem;">
+        <span class="material-symbols-outlined">check_circle</span> Submit Quiz
+    </button></div>`;
+        document.getElementById('outputContent').innerHTML = html;
+        document.getElementById('studioOutput').style.display = 'block';
+        window.quizAnswers = {};
+    }
+
+    function selectOption(el, qIdx, answer) {
+        document.querySelectorAll(`.quiz-option[data-q="${qIdx}"]`).forEach(o => o.classList.remove('selected'));
+        el.classList.add('selected');
+        window.quizAnswers[qIdx] = answer;
+    }
+
+    function submitQuiz(quizId) {
+        const answers = [];
+        const container = document.getElementById('quizContainer');
+        const questions = container.querySelectorAll('.quiz-question');
+        questions.forEach((q, i) => { answers.push(window.quizAnswers[i] || ''); });
+
+        fetch('/api/quiz/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ quiz_id: quizId, answers, time_taken: 0 })
+        })
+            .then(r => r.json())
+            .then(data => {
+                let html = `<div class="fade-in" style="text-align:center; padding:2rem;">
+            <h2 style="font-size:2rem; font-weight:700; color:var(--primary);">${data.score}%</h2>
+            <p style="color:var(--slate-400); margin-top:0.5rem;">${data.correct} of ${data.total} correct</p>`;
+                if (data.weak_areas && data.weak_areas.length > 0) {
+                    html += '<div style="margin-top:1.5rem; text-align:left;"><h4 style="font-weight:700; margin-bottom:0.75rem;">⚠ Weak Areas:</h4>';
+                    data.weak_areas.forEach(w => {
+                        html += `<div class="weak-topic"><p class="weak-topic-name">${w.topic}</p>
+                    <p class="weak-topic-info">Accuracy: ${w.accuracy}%</p>
+                    <p class="weak-topic-action review">↻ REVIEW SUGGESTED</p></div>`;
+                    });
+                    html += '</div>';
+                }
+                html += '</div>';
+                document.getElementById('outputContent').innerHTML = html;
+                showToast('Quiz submitted! Score: ' + data.score + '%', 'success');
+            });
+    }
+
+    function generateFlashcards() {
+        const docId = getSelectedDocId();
+        if (!docId) return;
+        showOutputLoading('Generating Flashcards...');
+
+        fetch('/api/flashcards', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ document_id: parseInt(docId), num_cards: 10 })
+        })
+            .then(r => r.json())
+            .then(data => {
+                if (data.flashcards) renderFlashcards(data.flashcards);
+                else showToast('Failed to generate flashcards', 'error');
+            });
+    }
+
+    function renderFlashcards(cards) {
+        document.getElementById('outputTitle').innerHTML = '<span class="material-symbols-outlined">style</span><span>Flashcards (' + cards.length + ')</span>';
+        let html = '<div class="grid-2">';
+        cards.forEach((card, i) => {
+            html += `<div class="flashcard fade-in" style="animation-delay:${i * 0.1}s" onclick="this.querySelector('.flashcard-answer').classList.toggle('hidden')">
+            <div class="flashcard-inner">
+                <p class="flashcard-label">Question</p>
+                <p class="flashcard-text font-bold">${card.question}</p>
+                <div class="flashcard-answer hidden" style="margin-top:1rem; padding-top:1rem; border-top:1px solid var(--slate-700);">
+                    <p class="flashcard-label" style="color:var(--accent-soft);">Answer</p>
+                    <p class="flashcard-text">${card.answer}</p>
+                </div>
+                <p style="font-size:0.625rem; color:var(--slate-500); margin-top:0.75rem;">Click to reveal answer</p>
+            </div>
+        </div>`;
+        });
+        html += '</div>';
+        document.getElementById('outputContent').innerHTML = html;
+        document.getElementById('studioOutput').style.display = 'block';
+    }
+
+    function generateSummary() {
+        const docId = getSelectedDocId();
+        if (!docId) return;
+        const type = document.getElementById('summaryType').value;
+        showOutputLoading('Generating Summary...');
+
+        fetch('/api/summary', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ document_id: parseInt(docId), type })
+        })
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('outputTitle').innerHTML = '<span class="material-symbols-outlined">summarize</span><span>Summary</span>';
+                document.getElementById('outputContent').innerHTML = `<div style="line-height:1.8; color:var(--slate-300); white-space:pre-wrap;">${data.summary}</div>`;
+                document.getElementById('studioOutput').style.display = 'block';
+            });
+    }
+
+    function startExam() {
+        const docId = getSelectedDocId();
+        if (!docId) return;
+        showOutputLoading('Preparing Exam...');
+
+        fetch('/api/quiz/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ document_id: parseInt(docId), difficulty: 'hard', num_questions: 10 })
+        })
+            .then(r => r.json())
+            .then(data => {
+                if (data.quiz) renderQuiz(data.quiz);
+            });
+    }
+
+    function showOutputLoading(text) {
+        document.getElementById('outputTitle').innerHTML = `<span class="material-symbols-outlined">auto_awesome</span><span>${text}</span>`;
+        document.getElementById('outputContent').innerHTML = '<div style="display:flex; align-items:center; justify-content:center; padding:3rem;"><div class="loading-spinner"></div><span style="margin-left:1rem; color:var(--slate-400);">' + text + '</span></div>';
+        document.getElementById('studioOutput').style.display = 'block';
+    }
+
+    function generateVideo() {
+        const docId = getSelectedDocId();
+        if (!docId) return;
+        const style = document.getElementById('videoStyle').value;
+        showOutputLoading('Step 1/2: Generating video script with AI...');
+
+        fetch('/api/video', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ document_id: parseInt(docId), style })
+        })
+            .then(r => r.json())
+            .then(data => {
+                if (data.media_url) {
+                    renderVideoWithPlayer(data);
+                } else if (data.video) {
+                    renderVideoScript(data.video);
+                    if (data.error) showToast('Script generated, but video creation failed: ' + data.error, 'warning');
+                } else {
+                    showToast(data.error || 'Failed to generate video', 'error');
+                }
+            })
+            .catch(() => showToast('Error generating video', 'error'));
+    }
+
+    function renderVideoWithPlayer(data) {
+        document.getElementById('outputTitle').innerHTML = '<span class="material-symbols-outlined">videocam</span><span>Video: ' + escapeStudioHtml(data.video.title) + '</span>';
+        let html = '<div style="padding:1.5rem;">';
+
+        // Video Player
+        html += `<div style="margin-bottom:1.5rem; border-radius:var(--radius-md); overflow:hidden; background:#000;">
+            <video controls style="width:100%; max-height:480px; display:block;" preload="metadata">
+                <source src="${data.media_url}" type="video/mp4">
+                Your browser does not support video playback.
+            </video>
+        </div>`;
+
+        // Download button
+        html += `<div style="display:flex; gap:0.75rem; margin-bottom:1.5rem;">
+            <a href="${data.media_url}" download class="btn btn-primary" style="text-decoration:none;">
+                <span class="material-symbols-outlined" style="font-size:16px;">download</span> Download MP4
+            </a>
+            <span style="font-size:0.75rem; color:var(--slate-500); display:flex; align-items:center;">
+                Duration: ${escapeStudioHtml(data.video.duration_estimate || 'N/A')}
+            </span>
+        </div>`;
+
+        // Script details (collapsible)
+        html += `<details style="border:1px solid var(--slate-700); border-radius:var(--radius-md); padding:1rem;">
+            <summary style="cursor:pointer; font-weight:700; color:var(--slate-300);">📜 View Script Details (${(data.video.scenes || []).length} scenes)</summary>
+            <div style="margin-top:1rem;">`;
+        (data.video.scenes || []).forEach((scene, i) => {
+            html += `<div style="margin-bottom:1rem; padding:0.75rem; background:rgba(31,41,55,0.5); border-radius:var(--radius-sm); border-left:3px solid #EF4444;">
+                <span style="font-size:0.625rem; font-weight:700; color:#EF4444;">SCENE ${scene.scene_number}</span>
+                <span style="font-weight:600; margin-left:0.5rem;">${escapeStudioHtml(scene.title)}</span>
+                <p style="font-size:0.8rem; color:var(--slate-400); margin-top:0.5rem;">${escapeStudioHtml(scene.narration)}</p>
+            </div>`;
+        });
+        html += '</div></details></div>';
+        document.getElementById('outputContent').innerHTML = html;
+        document.getElementById('studioOutput').style.display = 'block';
+        showToast('Video generated successfully!', 'success');
+    }
+
+    function renderVideoScript(video) {
+        document.getElementById('outputTitle').innerHTML = '<span class="material-symbols-outlined">videocam</span><span>Video: ' + escapeStudioHtml(video.title) + '</span>';
+        let html = '<div style="padding:1.5rem;">';
+        html += `<div style="display:flex; align-items:center; gap:1rem; margin-bottom:1.5rem; padding-bottom:1rem; border-bottom:1px solid var(--slate-700);">
+            <div style="background:rgba(239,68,68,0.15); color:#EF4444; padding:0.5rem; border-radius:var(--radius-md);">
+                <span class="material-symbols-outlined">videocam</span>
+            </div>
+            <div>
+                <h3 style="font-weight:700; font-size:1.125rem;">${escapeStudioHtml(video.title)}</h3>
+                <p style="font-size:0.75rem; color:var(--slate-400); margin-top:0.25rem;">Estimated Duration: ${escapeStudioHtml(video.duration_estimate || 'N/A')}</p>
+            </div>
+        </div>`;
+
+        (video.scenes || []).forEach((scene, i) => {
+            html += `<div class="fade-in" style="animation-delay:${i * 0.1}s; margin-bottom:1.25rem; padding:1rem; background:rgba(31,41,55,0.5); border-radius:var(--radius-md); border-left:3px solid #EF4444;">
+                <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.75rem;">
+                    <span style="background:rgba(239,68,68,0.2); color:#EF4444; font-size:0.625rem; font-weight:700; padding:0.25rem 0.5rem; border-radius:var(--radius-sm);">SCENE ${scene.scene_number}</span>
+                    <span style="font-weight:700;">${escapeStudioHtml(scene.title)}</span>
+                    <span style="margin-left:auto; font-size:0.75rem; color:var(--slate-500);">${escapeStudioHtml(scene.duration || '')}</span>
+                </div>
+                <div style="margin-bottom:0.5rem;">
+                    <p style="font-size:0.625rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--slate-500); margin-bottom:0.25rem;">🎙 Narration</p>
+                    <p style="font-size:0.875rem; color:var(--slate-300); line-height:1.6;">${escapeStudioHtml(scene.narration)}</p>
+                </div>
+                <div>
+                    <p style="font-size:0.625rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--slate-500); margin-bottom:0.25rem;">🎬 Visual</p>
+                    <p style="font-size:0.875rem; color:var(--slate-400); line-height:1.6; font-style:italic;">${escapeStudioHtml(scene.visual_description || '')}</p>
+                </div>
+            </div>`;
+        });
+
+        if (video.key_takeaways && video.key_takeaways.length > 0) {
+            html += '<div style="margin-top:1rem; padding:1rem; background:rgba(16,183,127,0.1); border-radius:var(--radius-md);">';
+            html += '<p style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--primary); margin-bottom:0.5rem;">Key Takeaways</p>';
+            video.key_takeaways.forEach(t => {
+                html += `<div style="display:flex; align-items:flex-start; gap:0.5rem; margin-bottom:0.25rem;"><span style="color:var(--primary);">✓</span><span style="font-size:0.875rem; color:var(--slate-300);">${escapeStudioHtml(t)}</span></div>`;
+            });
+            html += '</div>';
+        }
+        html += '</div>';
+        document.getElementById('outputContent').innerHTML = html;
+        document.getElementById('studioOutput').style.display = 'block';
+    }
+
+    function generatePodcast() {
+        const docId = getSelectedDocId();
+        if (!docId) return;
+        const format = document.getElementById('podcastFormat').value;
+        showOutputLoading('Step 1/2: Generating podcast script with AI...');
+
+        fetch('/api/podcast', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ document_id: parseInt(docId), format })
+        })
+            .then(r => r.json())
+            .then(data => {
+                if (data.media_url) {
+                    renderPodcastWithPlayer(data);
+                } else if (data.podcast) {
+                    renderPodcastScript(data.podcast);
+                    if (data.error) showToast('Script generated, but audio creation failed: ' + data.error, 'warning');
+                } else {
+                    showToast(data.error || 'Failed to generate podcast', 'error');
+                }
+            })
+            .catch(() => showToast('Error generating podcast', 'error'));
+    }
+
+    function renderPodcastWithPlayer(data) {
+        document.getElementById('outputTitle').innerHTML = '<span class="material-symbols-outlined">podcasts</span><span>Podcast: ' + escapeStudioHtml(data.podcast.title) + '</span>';
+        let html = '<div style="padding:1.5rem;">';
+
+        // Audio Player
+        html += `<div style="margin-bottom:1.5rem; padding:1.5rem; background:linear-gradient(135deg, rgba(236,72,153,0.15), rgba(99,102,241,0.15)); border-radius:var(--radius-md);">
+            <div style="display:flex; align-items:center; gap:1rem; margin-bottom:1rem;">
+                <div style="width:64px; height:64px; background:rgba(236,72,153,0.3); border-radius:var(--radius-md); display:flex; align-items:center; justify-content:center;">
+                    <span class="material-symbols-outlined" style="font-size:32px; color:#EC4899;">podcasts</span>
+                </div>
+                <div>
+                    <h3 style="font-weight:700;">${escapeStudioHtml(data.podcast.title)}</h3>
+                    <p style="font-size:0.75rem; color:var(--slate-400);">${escapeStudioHtml(data.podcast.duration_estimate || 'Audio Podcast')}</p>
+                </div>
+            </div>
+            <audio controls style="width:100%;" preload="metadata">
+                <source src="${data.media_url}" type="audio/mpeg">
+                Your browser does not support audio playback.
+            </audio>
+        </div>`;
+
+        // Download button
+        html += `<div style="display:flex; gap:0.75rem; margin-bottom:1.5rem;">
+            <a href="${data.media_url}" download class="btn btn-primary" style="text-decoration:none;">
+                <span class="material-symbols-outlined" style="font-size:16px;">download</span> Download MP3
+            </a>
+        </div>`;
+
+        // Script details (collapsible)
+        html += `<details style="border:1px solid var(--slate-700); border-radius:var(--radius-md); padding:1rem;">
+            <summary style="cursor:pointer; font-weight:700; color:var(--slate-300);">📜 View Script Details (${(data.podcast.segments || []).length} segments)</summary>
+            <div style="margin-top:1rem;">`;
+        if (data.podcast.intro) {
+            html += `<div style="margin-bottom:0.75rem; padding:0.75rem; background:rgba(236,72,153,0.08); border-radius:var(--radius-sm); border-left:3px solid #EC4899;">
+                <span style="font-size:0.625rem; font-weight:700; color:#EC4899;">INTRO</span>
+                <p style="font-size:0.8rem; color:var(--slate-400); margin-top:0.25rem;">${escapeStudioHtml(data.podcast.intro)}</p>
+            </div>`;
+        }
+        (data.podcast.segments || []).forEach(seg => {
+            html += `<div style="margin-bottom:0.75rem; padding:0.75rem; background:rgba(31,41,55,0.5); border-radius:var(--radius-sm); border-left:3px solid #6366F1;">
+                <span style="font-size:0.625rem; font-weight:700; color:#6366F1;">${escapeStudioHtml(seg.speaker || 'Host')}</span>
+                <span style="font-weight:600; margin-left:0.5rem;">${escapeStudioHtml(seg.title)}</span>
+                <p style="font-size:0.8rem; color:var(--slate-400); margin-top:0.25rem;">${escapeStudioHtml(seg.content)}</p>
+            </div>`;
+        });
+        html += '</div></details></div>';
+        document.getElementById('outputContent').innerHTML = html;
+        document.getElementById('studioOutput').style.display = 'block';
+        showToast('Podcast audio generated successfully!', 'success');
+    }
+
+    function renderPodcastScript(podcast) {
+        document.getElementById('outputTitle').innerHTML = '<span class="material-symbols-outlined">podcasts</span><span>Podcast: ' + escapeStudioHtml(podcast.title) + '</span>';
+        let html = '<div style="padding:1.5rem;">';
+        html += `<div style="display:flex; align-items:center; gap:1rem; margin-bottom:1.5rem; padding-bottom:1rem; border-bottom:1px solid var(--slate-700);">
+            <div style="background:rgba(236,72,153,0.15); color:#EC4899; padding:0.5rem; border-radius:var(--radius-md);">
+                <span class="material-symbols-outlined">podcasts</span>
+            </div>
+            <div>
+                <h3 style="font-weight:700; font-size:1.125rem;">${escapeStudioHtml(podcast.title)}</h3>
+                <p style="font-size:0.75rem; color:var(--slate-400); margin-top:0.25rem;">Estimated Duration: ${escapeStudioHtml(podcast.duration_estimate || 'N/A')}</p>
+            </div>
+        </div>`;
+
+        // Intro
+        if (podcast.intro) {
+            html += `<div style="margin-bottom:1.25rem; padding:1rem; background:rgba(236,72,153,0.08); border-radius:var(--radius-md); border-left:3px solid #EC4899;">
+                <p style="font-size:0.625rem; text-transform:uppercase; letter-spacing:0.05em; color:#EC4899; font-weight:700; margin-bottom:0.5rem;">🎧 INTRO</p>
+                <p style="font-size:0.875rem; color:var(--slate-300); line-height:1.6;">${escapeStudioHtml(podcast.intro)}</p>
+            </div>`;
+        }
+
+        // Segments
+        const speakerColors = { 'Host': '#6366F1', 'Expert': '#10B77F', 'Guest 1': '#F59E0B', 'Guest 2': '#EF4444' };
+        (podcast.segments || []).forEach((seg, i) => {
+            const sColor = speakerColors[seg.speaker] || '#8B5CF6';
+            html += `<div class="fade-in" style="animation-delay:${i * 0.1}s; margin-bottom:1rem; padding:1rem; background:rgba(31,41,55,0.5); border-radius:var(--radius-md); border-left:3px solid ${sColor};">
+                <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.75rem;">
+                    <span style="background:${sColor}22; color:${sColor}; font-size:0.625rem; font-weight:700; padding:0.25rem 0.5rem; border-radius:var(--radius-sm);">${escapeStudioHtml(seg.speaker || 'Host')}</span>
+                    <span style="font-weight:700;">${escapeStudioHtml(seg.title)}</span>
+                    <span style="margin-left:auto; font-size:0.75rem; color:var(--slate-500);">${escapeStudioHtml(seg.duration || '')}</span>
+                </div>
+                <p style="font-size:0.875rem; color:var(--slate-300); line-height:1.7;">${escapeStudioHtml(seg.content)}</p>
+            </div>`;
+        });
+
+        // Outro
+        if (podcast.outro) {
+            html += `<div style="margin-bottom:1.25rem; padding:1rem; background:rgba(236,72,153,0.08); border-radius:var(--radius-md); border-left:3px solid #EC4899;">
+                <p style="font-size:0.625rem; text-transform:uppercase; letter-spacing:0.05em; color:#EC4899; font-weight:700; margin-bottom:0.5rem;">🎧 OUTRO</p>
+                <p style="font-size:0.875rem; color:var(--slate-300); line-height:1.6;">${escapeStudioHtml(podcast.outro)}</p>
+            </div>`;
+        }
+
+        // Show Notes
+        if (podcast.show_notes && podcast.show_notes.length > 0) {
+            html += '<div style="margin-top:1rem; padding:1rem; background:rgba(99,102,241,0.1); border-radius:var(--radius-md);">';
+            html += '<p style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:#6366F1; margin-bottom:0.5rem;">Show Notes</p>';
+            podcast.show_notes.forEach(n => {
+                html += `<div style="display:flex; align-items:flex-start; gap:0.5rem; margin-bottom:0.25rem;"><span style="color:#6366F1;">•</span><span style="font-size:0.875rem; color:var(--slate-300);">${escapeStudioHtml(n)}</span></div>`;
+            });
+            html += '</div>';
+        }
+        html += '</div>';
+        document.getElementById('outputContent').innerHTML = html;
+        document.getElementById('studioOutput').style.display = 'block';
+    }
+
+    function escapeStudioHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text || '';
+        return div.innerHTML;
+    }
+</script>
+{% endblock %}

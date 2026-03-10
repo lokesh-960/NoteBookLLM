@@ -1,0 +1,83 @@
+
+
+\
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Research AI{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <span class="material-symbols-outlined">school</span>
+                </div>
+                <div class="sidebar-brand">
+                    <h1>Smart Research AI</h1>
+                    <p>Dark Academia Edition</p>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('dashboard') }}" class="nav-item {% if active_page == 'dashboard' %}active{% endif %}">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="{{ url_for('chat') }}" class="nav-item {% if active_page == 'chat' %}active{% endif %}">
+                    <span class="material-symbols-outlined">chat_bubble</span>
+                    <span>AI Chat</span>
+                </a>
+                <a href="{{ url_for('studio') }}" class="nav-item {% if active_page == 'studio' %}active{% endif %}">
+                    <span class="material-symbols-outlined">auto_fix</span>
+                    <span>Studio</span>
+                </a>
+                <a href="{{ url_for('mindmap') }}" class="nav-item {% if active_page == 'mindmap' %}active{% endif %}">
+                    <span class="material-symbols-outlined">account_tree</span>
+                    <span>Mind Map</span>
+                </a>
+                <a href="{{ url_for('notes') }}" class="nav-item {% if active_page == 'notes' %}active{% endif %}">
+                    <span class="material-symbols-outlined">sticky_note_2</span>
+                    <span>Notes</span>
+                </a>
+                <a href="{{ url_for('reports') }}" class="nav-item {% if active_page == 'reports' %}active{% endif %}">
+                    <span class="material-symbols-outlined">description</span>
+                    <span>Reports</span>
+                </a>
+                <a href="{{ url_for('analytics') }}" class="nav-item {% if active_page == 'analytics' %}active{% endif %}">
+                    <span class="material-symbols-outlined">monitoring</span>
+                    <span>Analytics</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="{{ url_for('settings') }}" class="nav-item {% if active_page == 'settings' %}active{% endif %}">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span>Settings</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

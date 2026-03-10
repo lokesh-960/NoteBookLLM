@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% set active_page = "settings" %}
+{% block title %}Settings — Smart Research AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Settings</h2>
+        <p class="page-subtitle">Configure your research workspace.</p>
+    </div>
+</div>
+
+<div class="page-body">
+    <div style="max-width:640px;" class="space-y-6">
+        <div class="card">
+            <h4 class="card-title mb-4">API Configuration</h4>
+            <div class="space-y-4">
+                <div>
+                    <label class="form-label">Gemini API Key</label>
+                    <div style="display:flex; gap:0.5rem;">
+                        <input type="password" class="search-input" style="width:100%;"
+                            placeholder="Set via GEMINI_API_KEY environment variable" disabled>
+                        <button class="btn btn-outline btn-sm">Update</button>
+                    </div>
+                    <p style="font-size:0.75rem; color:var(--slate-500); margin-top:0.5rem;">Set your API key as
+                        environment variable: <code
+                            style="color:var(--primary);">set GEMINI_API_KEY=your-key-here</code></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h4 class="card-title mb-4">Profile</h4>
+            <div class="space-y-4">
+                <div>
+                    <label class="form-label">Display Name</label>
+                    <input type="text" class="search-input" style="width:100%;" value="Scholar" placeholder="Your name">
+                </div>
+                <div>
+                    <label class="form-label">Theme</label>
+                    <select class="form-select" style="width:100%;">
+                        <option selected>Dark Academia (Default)</option>
+                        <option>Light Mode</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h4 class="card-title mb-4">About</h4>
+            <p style="color:var(--slate-400); font-size:0.875rem; line-height:1.6;">
+                <strong class="text-primary">Smart Research AI</strong> — Dark Academia Edition<br>
+                Version 1.0.0 MVP<br><br>
+                A RAG-powered academic research platform enabling document-based AI interaction,
+                adaptive quiz generation, weak area detection, and intelligent knowledge synthesis.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% set active_page = "notes" %}
+{% block title %}Notes — Smart Research AI{% endblock %}
+
+{% block content %}
+<div class="notes-layout">
+    <!-- Notes Sidebar -->
+    <div class="notes-sidebar">
+        <button class="btn btn-primary w-full mb-6" onclick="openNoteModal()">
+            <span class="material-symbols-outlined" style="font-size:18px;">add</span>
+            New Note
+        </button>
+
+        <!-- Folders -->
+        <div class="mb-6">
+            <h3
+                style="font-size:0.75rem; font-weight:700; color:var(--slate-500); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:1rem; padding:0 0.5rem;">
+                Folders & Projects</h3>
+            <div class="space-y-1">
+                <div class="folder-item active">
+                    <div class="folder-name">
+                        <span class="material-symbols-outlined text-primary" style="font-size:20px;">folder_open</span>
+                        All Notes
+                    </div>
+                    <span class="folder-count">{{ notes|length }}</span>
+                </div>
+                {% for folder_name, count in folders %}
+                <div class="folder-item">
+                    <div class="folder-name">
+                        <span class="material-symbols-outlined"
+                            style="font-size:20px; color:var(--slate-400);">folder</span>
+                        {{ folder_name }}
+                    </div>
+                    <span class="folder-count">{{ count }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Tags -->
+        <div>
+            <div
+                style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; padding:0 0.5rem;">
+                <h3
+                    style="font-size:0.75rem; font-weight:700; color:var(--slate-500); text-transform:uppercase; letter-spacing:0.1em;">
+                    Tags</h3>
+                <span class="material-symbols-outlined"
+                    style="font-size:16px; cursor:pointer; color:var(--slate-500);">settings</span>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.5rem; padding:0 0.5rem;">
+                <span class="tag">#Research</span>
+                <span class="tag">#Important</span>
+                <span class="tag"
+                    style="background:rgba(245,158,11,0.1); color:var(--accent-amber); border-color:rgba(245,158,11,0.2);">#ReviewRequired</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notes Content -->
+    <div class="notes-content">
+        <!-- Header -->
+        <div
+            style="height:56px; border-bottom:1px solid var(--slate-700); display:flex; align-items:center; justify-content:space-between; padding:0 2rem;">
+            <div class="search-box">
+                <span class="material-symbols-outlined">search</span>
+                <input type="text" class="search-input" placeholder="Search notes, tags, or content...">
+            </div>
+            <div style="display:flex; align-items:center; gap:1rem;">
+                <div
+                    style="display:flex; align-items:center; gap:0.5rem; background:rgba(30,41,59,0.5); padding:0.5rem 0.75rem; border-radius:var(--radius-xl); cursor:pointer;">
+                    <span
+                        style="font-size:0.75rem; font-weight:700; color:var(--slate-500); text-transform:uppercase;">Sort
+                        by:</span>
+                    <span style="font-size:0.75rem; font-weight:700;">Last Edited</span>
+                    <span class="material-symbols-outlined" style="font-size:16px;">expand_more</span>
+                </div>
+                <div style="display:flex; gap:0.25rem; border-left:1px solid var(--slate-700); padding-left:1rem;">
+                    <button class="btn-ghost" style="padding:0.5rem;"><span
+                            class="material-symbols-outlined">grid_view</span></button>
+                    <button class="btn-ghost"
+                        style="padding:0.5rem; background:var(--primary-light); color:var(--primary); border-radius:var(--radius);"><span
+                            class="material-symbols-outlined">view_list</span></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notes List -->
+        <div style="padding:2rem; overflow-y:auto; height:calc(100vh - 56px);" id="notesList">
+            {% for note in notes %}
+            <div class="note-card {% if note.is_pinned %}pinned{% endif %} fade-in"
+                onclick="openNoteModal({{ note.id }}, '{{ note.title|e }}', `{{ note.content|e }}`, '{{ note.folder }}', {{ note.tags }})">
+                {% if note.is_pinned %}
+                <div
+                    style="position:absolute; left:-2px; top:1.5rem; bottom:1.5rem; width:3px; background:var(--primary); border-radius:var(--radius-full);">
+                </div>
+                {% endif %}
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.5rem;">
+                    <div>
+                        <div style="display:flex; align-items:center; gap:0.5rem;">
+                            {% if note.is_pinned %}
+                            <span class="material-symbols-outlined text-primary" style="font-size:14px;">push_pin</span>
+                            {% endif %}
+                            <h2 class="note-card-title">{{ note.title }}</h2>
+                        </div>
+                        <p class="note-card-meta">Edited {{ note.updated_at.strftime('%b %d, %Y') }} • {{ note.folder }}
+                        </p>
+                    </div>
+                    <div class="note-card-actions">
+                        <button class="btn-ghost" onclick="event.stopPropagation(); openNoteModal({{ note.id }})"><span
+                                class="material-symbols-outlined" style="font-size:20px;">edit</span></button>
+                        <button class="btn-ghost" style="color:var(--accent-red);"
+                            onclick="event.stopPropagation(); deleteNote({{ note.id }})"><span
+                                class="material-symbols-outlined" style="font-size:20px;">delete</span></button>
+                    </div>
+                </div>
+                <p class="note-card-preview">{{ note.content[:200] }}</p>
+                {% if note.to_dict().tags %}
+                <div class="note-card-tags">
+                    {% for tag in note.to_dict().tags %}
+                    <span class="tag">#{{ tag }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% else %}
+            <div style="text-align:center; padding:4rem;">
+                <span class="material-symbols-outlined"
+                    style="font-size:64px; color:var(--slate-600);">sticky_note_2</span>
+                <h3 style="color:var(--slate-400); margin-top:1rem;">No notes yet</h3>
+                <p style="color:var(--slate-500); font-size:0.875rem; margin-top:0.5rem;">Click "New Note" to create
+                    your first note.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Note Editor Modal -->
+<div class="modal-overlay" id="noteModal">
+    <div class="modal">
+        <div class="modal-header">
+            <div style="flex:1;">
+                <label class="form-label">Note Title</label>
+                <input type="text" class="form-input" id="noteTitle" placeholder="Enter title...">
+            </div>
+            <button onclick="closeNoteModal()" style="color:var(--slate-500);">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <div class="editor-toolbar">
+            <button class="toolbar-btn" title="Bold"><span class="material-symbols-outlined"
+                    style="font-size:20px;">format_bold</span></button>
+            <button class="toolbar-btn" title="Italic"><span class="material-symbols-outlined"
+                    style="font-size:20px;">format_italic</span></button>
+            <div class="toolbar-divider"></div>
+            <button class="toolbar-btn" title="List"><span class="material-symbols-outlined"
+                    style="font-size:20px;">format_list_bulleted</span></button>
+            <button class="toolbar-btn" title="Quote"><span class="material-symbols-outlined"
+                    style="font-size:20px;">format_quote</span></button>
+            <div style="flex:1;"></div>
+            <button class="toolbar-btn" title="More"><span class="material-symbols-outlined"
+                    style="font-size:20px;">more_vert</span></button>
+        </div>
+        <div class="modal-body">
+            <div class="editor-area" contenteditable="true" id="noteContent" data-placeholder="Start writing..."></div>
+        </div>
+        <div class="modal-footer" style="flex-direction:column; gap:1rem;">
+            <div>
+                <label class="form-label">Tags</label>
+                <div style="display:flex; flex-wrap:wrap; gap:0.5rem;" id="noteTags">
+                    <button class="tag" style="border-style:dashed; cursor:pointer;" onclick="addTagToNote()">
+                        <span class="material-symbols-outlined" style="font-size:12px;">add</span> Add Tag
+                    </button>
+                </div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:0.75rem;">
+                <button class="btn" style="color:var(--slate-400);" onclick="closeNoteModal()">Cancel</button>
+                <button class="btn btn-primary emerald-glow" onclick="saveNote()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Floating AI Button -->
+<div class="floating-ai-btn" title="Ask AI about your notes">
+    <span class="material-symbols-outlined" style="font-size:24px;">auto_awesome</span>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let currentNoteId = null;
+
+    function openNoteModal(id, title, content, folder, tags) {
+        currentNoteId = id || null;
+        document.getElementById('noteTitle').value = title || '';
+        document.getElementById('noteContent').textContent = content || '';
+        document.getElementById('noteModal').classList.add('active');
+    }
+
+    function closeNoteModal() {
+        document.getElementById('noteModal').classList.remove('active');
+        currentNoteId = null;
+    }
+
+    function saveNote() {
+        const title = document.getElementById('noteTitle').value || 'Untitled Note';
+        const content = document.getElementById('noteContent').textContent;
+
+        const url = currentNoteId ? `/api/notes/${currentNoteId}` : '/api/notes';
+        const method = currentNoteId ? 'PUT' : 'POST';
+
+        fetch(url, {
+            method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title, content, folder: 'General', tags: [] })
+        })
+            .then(r => r.json())
+            .then(data => {
+                showToast('Note saved!', 'success');
+                closeNoteModal();
+                location.reload();
+            });
+    }
+
+    function deleteNote(id) {
+        if (!confirm('Delete this note?')) return;
+        fetch(`/api/notes/${id}`, { method: 'DELETE' })
+            .then(r => r.json())
+            .then(() => {
+                showToast('Note deleted', 'success');
+                location.reload();
+            });
+    }
+
+    function addTagToNote() {
+        const tag = prompt('Enter tag name:');
+        if (!tag) return;
+        const container = document.getElementById('noteTags');
+        const btn = container.querySelector('button:last-child');
+        const span = document.createElement('span');
+        span.className = 'tag';
+        span.innerHTML = `#${tag} <span class="material-symbols-outlined" style="font-size:12px; cursor:pointer;" onclick="this.parentElement.remove()">close</span>`;
+        container.insertBefore(span, btn);
+    }
+</script>
+{% endblock %}
